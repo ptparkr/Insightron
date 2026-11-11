@@ -91,19 +91,23 @@ def check_dependencies() -> bool:
 
 
 def check_paths() -> bool:
-    """Check configured paths exist."""
+    """Check configured paths exist, creating them if necessary."""
     config = get_config_manager()
 
     trans_folder = config.transcription_folder
     if not trans_folder.exists():
-        print(f"Warning: Transcription folder missing: {trans_folder}")
-        return False
+        try:
+            trans_folder.mkdir(parents=True, exist_ok=True)
+            print(f"Initialized transcription folder: {trans_folder}")
+        except Exception as e:
+            print(f"Warning: Could not create transcription folder {trans_folder}: {e}")
+            return False
 
     return True
 
 
-async def async_check_system() -> dict:
-    """Async system health check - O(1)."""
+def check_system() -> dict:
+    """System health check - O(1)."""
     pool = get_resource_pool()
     health = pool.check_health()
     quota = pool.get_quota()
@@ -117,6 +121,11 @@ async def async_check_system() -> dict:
         },
         "recommended_workers": pool.recommend_worker_count(),
     }
+
+
+async def async_check_system() -> dict:
+    """Async wrapper for system health check."""
+    return check_system()
 
 
 def run_gui():
@@ -224,7 +233,12 @@ def main():
 
     # Check mode
     if args.check:
-        asyncio.run(async_main(args))
+        system_info = check_system()
+        print("Insightron v4.1.1")
+        print(f"CPU: {system_info['quota']['cpu_cores']} cores")
+        print(f"RAM: {system_info['quota']['memory_gb']} GB")
+        print(f"Workers: {system_info['recommended_workers']}")
+        emit(EventType.CONFIG_RELOADED, {"system": system_info})
         sys.exit(0)
 
     # Dependency check

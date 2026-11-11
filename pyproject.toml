@@ -47,7 +47,10 @@ insightron = "insightron.app.main:main"
 insightron-cli = "insightron.app.cli.cli:main"
 
 [tool.setuptools]
-include-package-data = false
+include-package-data = true
+
+[tool.setuptools.package-data]
+insightron = ["**/*.toml", "**/*.json"]
 
 [tool.setuptools.packages.find]
 include = ["insightron*"]

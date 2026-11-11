@@ -6,6 +6,7 @@
 
 | Document | Description |
 |----------|-------------|
+| **[USER_MANUAL.md](USER_MANUAL.md)** | Complete end-user guide for using Insightron as a desktop app without developer setup |
 | **[STRUCTURE.md](STRUCTURE.md)** | Architecture diagrams and codebase structure with detailed mermaid charts |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | Detailed architecture guide with design patterns and components |
 | **[QUICK_START.md](QUICK_START.md)** | Quick start guide for new users |
@@ -16,6 +17,7 @@
 
 ## Quick Links
 
+- **End-User Guide**: See [USER_MANUAL.md](USER_MANUAL.md)
 - **Installation**: See main [README.md](../README.md)
 - **Configuration**: Edit `config.toml`
 - **Architecture**: See [STRUCTURE.md](STRUCTURE.md) for detailed mermaid diagrams

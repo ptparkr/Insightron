@@ -10,7 +10,6 @@ import logging
 import time
 from pathlib import Path
 from typing import Optional
-from insightron.services.transcription.transcribe import AudioTranscriber
 from insightron.core.config import WHISPER_MODEL, SUPPORTED_LANGUAGES, get_config
 
 # Configure logging
@@ -218,6 +217,7 @@ Examples:
                 use_multi_pass = True
             else:
                 logger.info(f"Initializing single-pass transcriber (profile={profile}, model={args.model})")
+                from insightron.services.transcription.transcribe import AudioTranscriber
                 transcriber = AudioTranscriber(args.model)
                 use_multi_pass = False
             

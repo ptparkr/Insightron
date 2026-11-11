@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Insightron
+Comment=AI-Powered Offline Audio Transcription with Whisper
+Exec=insightron
+Icon=audio-recorder
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;Utility;
+Keywords=transcription;whisper;audio;speech;speech-to-text;ai;
+StartupNotify=true

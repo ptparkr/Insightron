@@ -26,9 +26,12 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# App runtime state
+# App runtime state & user outputs
 .batch_state/
 *.log
+transcriptions/
+processed_audio/
+user_settings.json
 
 # Specified items
 benchmark_results.json

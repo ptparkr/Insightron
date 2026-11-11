@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Insightron User Manual
+    url: https://github.com/shanmugavedhan/Insightron/blob/main/docs/USER_MANUAL.md
+    about: Please check the user guide and FAQ before opening an issue.
+  - name: 💬 Discussions & Questions
+    url: https://github.com/shanmugavedhan/Insightron/discussions
+    about: Ask questions, share workflows, and discuss ideas with the community.
