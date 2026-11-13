@@ -13,6 +13,8 @@ ENV/
 # Build artifacts
 build/
 dist/
+target/
+*.pdb
 *.egg-info/
 
 # Test / tooling caches
