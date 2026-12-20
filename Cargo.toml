@@ -1,0 +1,39 @@
+[package]
+name = "insightron"
+version = "4.2.0"
+edition = "2021"
+authors = ["Insightron Team"]
+description = "AI Audio Transcriber and Processing Suite built with Rust"
+license = "MIT"
+readme = "README.md"
+
+[lib]
+name = "insightron"
+path = "src/lib.rs"
+
+[[bin]]
+name = "insightron"
+path = "src/main.rs"
+
+[[bin]]
+name = "insightron-cli"
+path = "src/bin/insightron_cli.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+regex = "1.10"
+hound = "3.5"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+colored = "2.1"
+indicatif = "0.17"
+rayon = "1.10"
+anyhow = "1.0"
+thiserror = "1.0"
+directories = "5.0"
+
+[dev-dependencies]
+tempfile = "3.10"
