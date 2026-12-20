@@ -62,7 +62,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 # (Linux / macOS)
-# python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 
 # Install in editable mode
 pip install -U pip
