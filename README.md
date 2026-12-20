@@ -68,9 +68,14 @@ python -m venv .venv
 pip install -U pip
 pip install -e .
 
+# Optional: NVIDIA GPU CUDA acceleration (Windows / cuBLAS 12)
+pip install nvidia-cublas-cu12
+
 # Optional: Multi-pass LLM & Developer tools
 pip install -e ".[dev,llm]"
 ```
+
+> **Note for NVIDIA GPUs on Windows:** `ctranslate2` requires `cublas64_12.dll` for GPU acceleration. Installing `nvidia-cublas-cu12` enables automatic `cuda/int8_float16` inference in both the Rust CLI and Python app (otherwise Insightron automatically falls back to CPU `int8`). Verify with `.\target\release\insightron.exe --check`.
 
 ### Run Options
 
