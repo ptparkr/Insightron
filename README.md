@@ -75,19 +75,26 @@ pip install -e ".[dev,llm]"
 ### Run Options
 
 ```bash
-# 1. Desktop Graphical Interface (GUI)
+# 1. Desktop Graphical Interface (GUI - Python)
 insightron
 # or: python -m insightron.app.main
 
-# 2. Command Line Interface (CLI)
+# 2. Rust CLI (Fast local orchestration, cache-first faster-whisper, single-load batching)
+cargo build --release
+.\target\release\insightron.exe --check
+.\target\release\insightron.exe interview.mp3 -m small -f paragraphs --subtitles srt
+.\target\release\insightron.exe rec1.wav rec2.wav --batch -m small --local-only
+.\target\release\insightron.exe --download-only -m medium
+
+# Tip: On Windows with an NVIDIA GPU, install cuBLAS 12 to enable CUDA acceleration:
+#   pip install nvidia-cublas-cu12
+
+# 3. Python Command Line Interface (CLI)
 insightron-cli interview.mp3 -m medium -f paragraphs
 insightron-cli audio.wav -m large-v3 -l es --verbose
 
-# 3. High-Throughput Batch Processing
-insightron batch -i "/path/to/recordings" --workers 4 --model medium
-
-# 4. Hardware Health & System Resource Check
-insightron --check
+# 4. Hardware Health & System Resource Check (Python)
+python -m insightron.app.main --check
 ```
 
 ---

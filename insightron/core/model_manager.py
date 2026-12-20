@@ -202,13 +202,7 @@ class ModelManager:
                     model_name = model_name.replace("openai/whisper-", "")
                     logger.info(f"Mapped model name: {self.model_size} -> {model_name}")
 
-                ModelManager._model = WhisperModel(
-                    model_name,
-                    device=self.device,
-                    compute_type=self.compute_type,
-                    download_root=None,
-                    local_files_only=False,
-                )
+                ModelManager._model = self._load_whisper_model(model_name)
                 ModelManager._loaded_model_size = self.model_size
 
                 if self.enable_model_warmup and not ModelManager._model_warmup_done:
@@ -225,6 +219,94 @@ class ModelManager:
                     raise RuntimeError(f"Could not download model '{self.model_size}': {error_msg}")
                 raise RuntimeError(f"Could not load model '{self.model_size}': {error_msg}")
     
+    def _load_whisper_model(self, model_name: str) -> WhisperModel:
+        """
+        Load a faster-whisper model cache-first (avoiding slow HuggingFace network
+        checks when already cached) with safe CUDA DLL detection and CPU fallback.
+        """
+        import os
+        import sys
+        from pathlib import Path
+
+        if hasattr(os, "add_dll_directory"):
+            for p in sys.path:
+                nvidia_dir = Path(p) / "nvidia"
+                if nvidia_dir.is_dir():
+                    for bin_dir in nvidia_dir.glob("*/bin"):
+                        try:
+                            os.add_dll_directory(str(bin_dir))
+                            os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+                        except OSError:
+                            pass
+
+        device = self.device
+        compute_type = self.compute_type
+
+        if device == "auto" and os.name == "nt":
+            try:
+                import ctranslate2
+                if ctranslate2.get_cuda_device_count() > 0:
+                    from ctypes import WinDLL
+                    try:
+                        WinDLL("cublas64_12.dll")
+                        device = "cuda"
+                        if compute_type == "int8":
+                            supported = set(ctranslate2.get_supported_compute_types("cuda"))
+                            if "int8_float16" in supported:
+                                compute_type = "int8_float16"
+                            elif "float16" in supported:
+                                compute_type = "float16"
+                    except OSError:
+                        logger.warning(
+                            "CUDA GPU detected but cublas64_12.dll is missing; using CPU (int8). "
+                            "Install nvidia-cublas-cu12 to enable GPU acceleration."
+                        )
+                        device = "cpu"
+                        compute_type = "int8"
+            except Exception:
+                pass
+
+        # Try local cache first to avoid unnecessary HuggingFace Hub network roundtrips
+        try:
+            logger.info(f"Checking local cache for faster-whisper model '{model_name}' ({device}/{compute_type})...")
+            model = WhisperModel(
+                model_name,
+                device=device,
+                compute_type=compute_type,
+                download_root=None,
+                local_files_only=True,
+            )
+            self.device = device
+            self.compute_type = compute_type
+            return model
+        except Exception as cache_err:
+            logger.info(f"Model '{model_name}' not completely cached locally ({cache_err}); downloading...")
+
+        try:
+            model = WhisperModel(
+                model_name,
+                device=device,
+                compute_type=compute_type,
+                download_root=None,
+                local_files_only=False,
+            )
+            self.device = device
+            self.compute_type = compute_type
+            return model
+        except Exception as gpu_err:
+            if device == "cuda":
+                logger.warning(f"CUDA load failed ({gpu_err}); falling back to CPU (int8)...")
+                self.device = "cpu"
+                self.compute_type = "int8"
+                return WhisperModel(
+                    model_name,
+                    device="cpu",
+                    compute_type="int8",
+                    download_root=None,
+                    local_files_only=False,
+                )
+            raise
+
     def _warmup_model(self):
         """Warm up the model with a dummy inference to optimize first real inference."""
         try:

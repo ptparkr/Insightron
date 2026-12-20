@@ -7,6 +7,7 @@ pub mod engine;
 pub mod format;
 pub mod metrics;
 pub mod renderer;
+pub mod runner;
 pub mod segment_analyzer;
 pub mod subtitles;
 
